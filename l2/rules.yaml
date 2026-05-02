@@ -1,0 +1,194 @@
+# L2 Rule Engine Configuration
+# 规则按 priority 排序（数字越小越优先）
+# 同 priority 按文件中的顺序匹配
+
+default_model: gpt-4o-mini
+
+rules:
+  # ── P0: 长文本优先 ────────────────────────────────────────────
+  - name: long_context
+    priority: 0
+    condition:
+      type: length
+      value: 40000
+    model: kimi-k2.6
+    scene: long_context
+    reason: "content_too_long"
+
+  # ── P1: 编程/工程类（高价值，用最强模型）────────────────────────
+  - name: coding
+    priority: 1
+    condition:
+      type: keyword
+      value:
+        - "代码"
+        - "debug"
+        - "algorithm"
+        - "数据结构"
+        - "实现"
+        - "编写"
+        - "refactor"
+        - "optimize"
+        - "implement"
+        - "deploy"
+        - "微服务"
+        - "API"
+        - "函数"
+        - "类"
+        - "模块"
+    model: claude-sonnet-4
+    scene: coding
+    reason: "coding_keywords"
+
+  - name: code_review
+    priority: 1
+    condition:
+      type: keyword
+      value:
+        - "review"
+        - "审查"
+        - "审计"
+        - "代码审查"
+        - "code review"
+        - "CR"
+    model: claude-sonnet-4
+    scene: code_review
+    reason: "code_review_keywords"
+
+  - name: testing
+    priority: 1
+    condition:
+      type: keyword
+      value:
+        - "测试"
+        - "test"
+        - "unit test"
+        - "集成测试"
+        - "覆盖率"
+        - "测试用例"
+    model: claude-sonnet-4
+    scene: testing
+    reason: "testing_keywords"
+
+  - name: security
+    priority: 1
+    condition:
+      type: keyword
+      value:
+        - "安全"
+        - "漏洞"
+        - "XSS"
+        - "CSRF"
+        - "注入"
+        - "加密"
+        - "认证"
+        - "授权"
+        - "vulnerability"
+        - "security"
+    model: claude-sonnet-4
+    scene: security
+    reason: "security_keywords"
+
+  # ── P2: 创意/分析类（均衡模型）─────────────────────────────────
+  - name: creative_writing
+    priority: 2
+    condition:
+      type: keyword
+      value:
+        - "写作"
+        - "文案"
+        - "创意"
+        - "故事"
+        - " poem"
+        - "写一篇文章"
+    model: gpt-4o
+    scene: creative_writing
+    reason: "creative_keywords"
+
+  - name: data_analysis
+    priority: 2
+    condition:
+      type: keyword
+      value:
+        - "分析"
+        - "统计"
+        - "数据"
+        - "图表"
+        - "dataframe"
+        - "pandas"
+        - "可视化"
+    model: gpt-4o
+    scene: data_analysis
+    reason: "data_analysis_keywords"
+
+  # ── P3: 翻译/摘要（轻量模型）───────────────────────────────────
+  - name: translation
+    priority: 3
+    condition:
+      type: keyword
+      value:
+        - "翻译"
+        - "translate"
+        - "译成"
+        - "翻成"
+    model: gpt-4o-mini
+    scene: translation
+    reason: "translation_keywords"
+
+  - name: summarization
+    priority: 3
+    condition:
+      type: keyword
+      value:
+        - "摘要"
+        - "总结"
+        - "summarize"
+        - "概括"
+        - "简要"
+    model: gpt-4o-mini
+    scene: summarization
+    reason: "summarization_keywords"
+
+  # ── P4: 简单问答/问候（ cheapest 模型）─────────────────────────
+  - name: greeting
+    priority: 4
+    condition:
+      type: exact
+      value:
+        - "你好"
+        - "您好"
+        - "hi"
+        - "hello"
+        - "hey"
+        - "嗨"
+        - "哈啰"
+        - "早上好"
+        - "晚上好"
+    model: gpt-4o-mini
+    scene: greeting
+    reason: "greeting_exact"
+
+  - name: thanks
+    priority: 4
+    condition:
+      type: exact
+      value:
+        - "谢谢"
+        - "thanks"
+        - "thank you"
+        - "thx"
+        - "多谢"
+        - "感谢"
+    model: gpt-4o-mini
+    scene: chat
+    reason: "thanks_exact"
+
+  - name: simple_qa
+    priority: 5
+    condition:
+      type: regex
+      value:
+        - '^(什么是|who is|what is|where is|how to).{0,30}\?*$'
+    model: gpt-4o-mini
+    scene: qa
+    reason: "simple_question_pattern"
